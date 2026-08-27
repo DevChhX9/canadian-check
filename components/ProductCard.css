@@ -105,8 +105,56 @@
 }
 .card__evidence[open] summary::before { content: '▾ '; }
 .card__evidence summary:hover { color: var(--accent); }
-.card__evidence p { margin: 0.4rem 0; color: var(--muted); line-height: 1.45; }
+.card__evidence p { margin: 0.4rem 0; color: var(--muted); line-height: 1.5; }
 .card__evidence a { font-size: 0.75rem; }
+
+/* What the tier means, before the confidence reasoning. */
+.ev__tier { color: var(--fg) !important; opacity: 0.85; }
+
+.ev__block {
+  margin: 0.5rem 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  background: var(--muted-bg);
+}
+.ev__basis {
+  margin: 0 0 0.3rem !important;
+  color: var(--fg) !important;
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+/* Strength shown as a dot AND named in the text, never colour alone. */
+.ev__dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+.ev__dot--strong   { background: var(--t-best-line); }
+.ev__dot--moderate { background: var(--t-mixed-line); }
+.ev__dot--weak     { background: var(--t-weak-line); }
+.ev__dot--none     { background: var(--line); }
+
+/* The "why not higher" line — the reason the panel exists. */
+.ev__limit {
+  border-left: 2px solid var(--line);
+  padding-left: 0.6rem;
+  font-size: 0.76rem;
+}
+
+.ev__raw {
+  font-size: 0.75rem;
+  word-break: break-word;
+}
+.ev__rawLabel {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+  margin-bottom: 0.15rem;
+}
 
 @media (max-width: 460px) {
   .card { gap: 0.8rem; }

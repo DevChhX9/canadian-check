@@ -4,7 +4,7 @@ import { db } from '@/db';
 import { PRODUCT_KINDS } from '@/db/schema';
 import {
   TIER_LABEL, TIER_RANK, CLAIM_FLOOR, CANADIAN_TIERS,
-  tierRankCaseSql, isCanadian,
+  tierRankCaseSql, isCanadian, explainConfidence, TIER_EXPLAINER,
 } from '@/lib/origin';
 
 // Never prerender — results depend on the query string.
@@ -101,6 +101,15 @@ export async function GET(request) {
     evidence: r.evidence,
     evidenceUrl: r.evidence_url,
     source: r.source,
+    explainer: TIER_EXPLAINER[r.tier],
+    // Why this score and not a higher one — so the user never has to guess
+    // what "55% confidence" is measuring.
+    confidenceReason: explainConfidence({
+      tier: r.tier,
+      confidence: Number(r.confidence),
+      evidence: r.evidence,
+      source: r.source,
+    }),
   }));
 
   return NextResponse.json({

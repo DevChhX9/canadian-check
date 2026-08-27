@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { resolveVerdict, ownershipFromGtin, TIER_LABEL, TIER_EXPLAINER, isCanadian } from '@/lib/origin';
+import {
+  resolveVerdict, ownershipFromGtin, TIER_LABEL, TIER_EXPLAINER,
+  isCanadian, explainConfidence,
+} from '@/lib/origin';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,6 +46,7 @@ export async function GET(_request, { params }) {
       tier: 'unknown',
       tierLabel: TIER_LABEL.unknown,
       explainer: TIER_EXPLAINER.unknown,
+      confidenceReason: explainConfidence({}),
       gs1Hint: gs1.evidence ?? null,
       canSubmit: true,
     });
@@ -61,6 +65,7 @@ export async function GET(_request, { params }) {
     tierLabel: TIER_LABEL[verdict.tier],
     explainer: TIER_EXPLAINER[verdict.tier],
     confidence: Number(verdict.confidence.toFixed(2)),
+    confidenceReason: explainConfidence(verdict),
     canadian: isCanadian(verdict.tier),
     ownership: {
       status: r.ownership || 'unknown',
