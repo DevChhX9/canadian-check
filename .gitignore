@@ -52,3 +52,10 @@ next-env.d.ts
 # Agent skills live in .agents/skills; .claude/skills are symlinks to them.
 # Committing both duplicates the content (and Windows materialises the links).
 .claude/skills/
+
+# Local agent/editor tooling, not part of the project
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md
+skills-lock.json
