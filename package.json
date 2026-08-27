@@ -10,9 +10,10 @@
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "ingest": "node --env-file=.env.local scripts/ingest-off.js",
+    "ingest": "node --env-file=.env.local scripts/ingest-off-bulk.js",
     "prune": "node --env-file=.env.local scripts/prune-listings.js",
-    "db:index": "node --env-file=.env.local scripts/post-migrate.js"
+    "db:index": "node --env-file=.env.local scripts/post-migrate.js",
+    "ingest:search": "node --env-file=.env.local scripts/ingest-off.js"
   },
   "dependencies": {
     "@neon/config": "^1.0.4",

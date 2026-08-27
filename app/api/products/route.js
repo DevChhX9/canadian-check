@@ -36,10 +36,15 @@ export async function GET(request) {
   // Tier filtering MUST happen before LIMIT. Filtering in JS afterwards meant
   // "Canadian only" returned whatever fraction of an arbitrary 24 rows
   // qualified — sometimes none, while thousands of matches existed.
+  // Build the IN list one placeholder at a time. Passing a JS array to Drizzle
+  // expands it as a row constructor -- `= ANY(($2, $3, $4))` -- which is not
+  // valid SQL. sql.join keeps each value a separate bound parameter.
+  const canadianList = sql.join(CANADIAN_TIERS.map((t) => sql`${t}`), sql`, `);
+
   const tierFilter = tier
     ? sql`AND COALESCE(best.tier, 'unknown') = ${tier}`
     : canadianOnly
-      ? sql`AND COALESCE(best.tier, 'unknown') = ANY(${CANADIAN_TIERS})`
+      ? sql`AND COALESCE(best.tier, 'unknown') IN (${canadianList})`
       : sql``;
 
   const rows = await db.execute(sql`

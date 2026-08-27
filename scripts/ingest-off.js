@@ -1,5 +1,11 @@
 /**
- * Open Food Facts -> Neon ingest.
+ * Open Food Facts -> Neon ingest, VIA THE SEARCH API.
+ *
+ * SUPERSEDED by scripts/ingest-off-bulk.js for full loads. This path cannot
+ * reach the whole dataset: the v2 API blocks deep pagination (401/503 past
+ * roughly page 10) and the newer search service caps at Elasticsearch's
+ * 10,000-result window. Kept because it is useful for small targeted top-ups
+ * and for testing the classifier against live records.
  *
  * Why OFF first: open licence (ODbL), no ToS risk, and it already carries the
  * origin fields the whole app depends on. Retailer scrapers come later and only

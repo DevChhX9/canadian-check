@@ -48,15 +48,25 @@ npm run db:push
 npm run db:index
 ```
 
-4. Load data. Start with a smoke test, then the full run:
-
-```bash
-npm run ingest -- --pages 3
-```
+4. Load data. Streams OFF's 1.19 GB gzipped export, filters to Canada in
+   flight, and never writes the archive to disk:
 
 ```bash
 npm run ingest
 ```
+
+   Try a slice first if you want to see it work:
+
+```bash
+node --env-file=.env.local scripts/ingest-off-bulk.js --limit 5000
+```
+
+   Upserts are idempotent, so an interrupted run resumes by re-running.
+
+   > The older `npm run ingest:search` hits the search API instead. It cannot
+   > load the full dataset - OFF blocks deep pagination past roughly page 10,
+   > and its newer search service caps at a 10,000-result window - so it is
+   > only useful for small targeted top-ups.
 
 5. Run it:
 
