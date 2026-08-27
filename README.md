@@ -1,7 +1,13 @@
 # Canadian Check
 
+**Live: https://canadian-check.vercel.app**
+
 Find out whether a product sold in Canada is *actually* Canadian, and at which
 of the four CFIA tiers.
+
+117,468 products from Open Food Facts and Open Beauty Facts, 8,206 with real
+origin evidence, cross-referenced against what Shoppers Drug Mart and Food
+Basics actually stock.
 
 ## Why four tiers, not a checkmark
 
