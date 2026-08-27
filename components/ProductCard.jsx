@@ -55,10 +55,12 @@ export default function ProductCard({ product }) {
         {brand && <p className="card__brand">{brand}</p>}
         {quantity && <p className="card__meta">{quantity}</p>}
 
-        <p className={`tier ${TIER_CLASS[tier]}`}>
-          <span className="tier__label">{tierLabel}</span>
-          {/* Confidence is always shown. An unsourced verdict is a lie. */}
-          {pct > 0 && <span className="tier__conf">{pct}% confident</span>}
+        <p className="verdict">
+          <span className={`tier ${TIER_CLASS[tier]}`}>{tierLabel}</span>
+          {/* Confidence is always shown. An unsourced verdict is a lie.
+              It sits outside the badge so a long tier label wrapping to two
+              lines cannot strand the percentage on a line of its own. */}
+          {pct > 0 && <span className="verdict__conf">{pct}% confident</span>}
         </p>
 
         {hasDetail && (

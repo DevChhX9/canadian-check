@@ -67,19 +67,35 @@
 .card__brand { margin: 0; color: var(--fg-soft); font-size: 0.82rem; }
 .card__meta { margin: 0; color: var(--muted); font-size: 0.75rem; }
 
-.tier {
-  display: inline-flex;
+/* Verdict row: the tier tag, with confidence alongside it rather than inside. */
+.verdict {
+  display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.4rem;
-  margin: 0.4rem 0 0;
-  padding: 0.28rem 0.6rem;
-  border-radius: 999px;
+  margin: 0.45rem 0 0;
+}
+
+.tier {
+  padding: 0.26rem 0.55rem;
+  /*
+   * A rounded rectangle, not a 999px pill. Long labels such as "Made in
+   * Canada (imported ingredients)" wrap to two lines in a narrow card, and a
+   * fully rounded shape turns that into a lozenge with the text floating
+   * inside it. A small radius stays a tag at any number of lines.
+   */
+  border-radius: 7px;
   border: 1px solid transparent;
   font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.35;
 }
-.tier__label { font-weight: 650; }
-.tier__conf { font-size: 0.72rem; opacity: 0.85; }
+
+.verdict__conf {
+  color: var(--muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
 
 /*
  * Colour reinforces the tier, it never carries it alone: the text label always
