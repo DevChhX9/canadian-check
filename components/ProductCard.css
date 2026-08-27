@@ -1,6 +1,8 @@
 .card {
   display: flex;
   gap: 0.85rem;
+  /* Fills the row height when the grid is stretched; harmless when it is not. */
+  height: 100%;
   padding: 0.85rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -109,15 +111,14 @@
 .tier--unknown { background: var(--muted-bg);   color: var(--muted);      border-color: var(--line); }
 
 /*
- * Evidence disclosure.
- *
- * No margin-top:auto here. Pushing it to the bottom of the card only makes
- * sense when cards share a row height, and they deliberately no longer do:
- * expanding one card must not stretch its neighbours.
+ * Evidence disclosure. margin-top: auto pins it to the card's base so the
+ * "Why?" rows line up across a row of equal-height cards, reading as a footer
+ * rather than floating at whatever height the content happened to end.
  */
 .ev {
   width: 100%;
-  margin-top: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.6rem;
   /* Hairline separates the verdict from the action that explains it. Without
      it the badge and the "Why?" row read as one undifferentiated block. */
   border-top: 1px solid var(--line);

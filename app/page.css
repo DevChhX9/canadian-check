@@ -160,10 +160,16 @@
  * One column on phones, filling out as space allows. auto-fill with a minimum
  * keeps the last row from stretching into oversized cards.
  *
- * align-items: start is load-bearing. Grid items stretch to the tallest cell in
- * their row by default, so opening one card's evidence panel would drag every
- * card beside it to the same height, leaving them mostly empty. Each card now
- * sizes to its own content and expands independently.
+ * Row heights are conditional, which is the only way to get both things that
+ * matter here:
+ *
+ *   stretch  - cards in a row share a height, so their bottoms line up and the
+ *              spacing between rows reads as even.
+ *   start    - the moment any card is expanded, cards size to their own
+ *              content, so opening one never drags its neighbours taller.
+ *
+ * :has() picks between them. Where it is unsupported the grid simply stays
+ * stretched, which is the tidier of the two failure modes.
  */
 .grid {
   display: grid;
@@ -172,8 +178,9 @@
   padding: 0;
   list-style: none;
   grid-template-columns: 1fr;
-  align-items: start;
+  align-items: stretch;
 }
+.grid:has(.ev[open]) { align-items: start; }
 @media (min-width: 560px) {
   .grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.85rem; }
 }
