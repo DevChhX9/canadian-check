@@ -212,3 +212,10 @@
   .card__placeholder { width: 68px; height: 68px; }
   .card__placeholder svg { width: 34px; height: 34px; }
 }
+
+/* The title is the link into the product page; the card stays a plain region. */
+.card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+.card__title a:hover { text-decoration: underline; }

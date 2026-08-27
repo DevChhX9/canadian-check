@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import './ProductCard.css';
 
 /** Tier to visual weight. Four states, deliberately not a green/red binary. */
@@ -35,7 +36,7 @@ function NoPhoto() {
 
 export default function ProductCard({ product }) {
   const {
-    name, brand, imageUrl, quantity, tier, tierLabel,
+    gtin, name, brand, imageUrl, quantity, tier, tierLabel,
     confidence, evidence, evidenceUrl, source, explainer, confidenceReason,
   } = product;
 
@@ -51,7 +52,9 @@ export default function ProductCard({ product }) {
       </div>
 
       <div className="card__body">
-        <h2 className="card__title">{name}</h2>
+        <h2 className="card__title">
+          <Link href={`/p/${gtin}`}>{name}</Link>
+        </h2>
         {brand && <p className="card__brand">{brand}</p>}
         {quantity && <p className="card__meta">{quantity}</p>}
 

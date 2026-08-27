@@ -1,9 +1,23 @@
 import './globals.css';
 
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://canadian-check.vercel.app';
+
 export const metadata = {
+  // Required for canonical and Open Graph URLs to resolve absolutely.
+  metadataBase: new URL(BASE),
   title: 'Canadian Check: is it actually made in Canada?',
   description:
     'Search groceries and personal care products sold in Canada by real CFIA origin tiers: Product of Canada, Made in Canada, or only packaged here.',
+  alternates: { canonical: '/' },
+  openGraph: {
+    title: 'Canadian Check: is it actually made in Canada?',
+    description:
+      'Four CFIA origin tiers, with the evidence and confidence behind every verdict.',
+    url: BASE,
+    siteName: 'Canadian Check',
+    locale: 'en_CA',
+    type: 'website',
+  },
 };
 
 /**
