@@ -11,14 +11,16 @@ const TIER_CLASS = {
 };
 
 export default function ProductCard({ product }) {
-  const { name, brand, imageUrl, quantity, tier, tierLabel, confidence, claims } = product;
-  const evidence = claims?.find((c) => c.evidence);
+  const {
+    name, brand, imageUrl, quantity, tier, tierLabel,
+    confidence, evidence, evidenceUrl, source,
+  } = product;
 
   return (
     <article className="card">
       <div className="card__media">
         {imageUrl
-          ? <img src={imageUrl} alt="" loading="lazy" width="120" height="120" />
+          ? <img src={imageUrl} alt="" loading="lazy" decoding="async" width="96" height="96" />
           : <div className="card__placeholder" aria-hidden="true">No image</div>}
       </div>
 
@@ -30,18 +32,20 @@ export default function ProductCard({ product }) {
         <p className={`tier ${TIER_CLASS[tier]}`}>
           <span className="tier__label">{tierLabel}</span>
           {/* Confidence is shown, never hidden. An unsourced verdict is a lie. */}
-          <span className="tier__conf" title="How confident we are in this origin claim">
-            {Math.round((confidence || 0) * 100)}% confidence
-          </span>
+          {confidence > 0 && (
+            <span className="tier__conf" title="How confident we are in this origin claim">
+              {Math.round(confidence * 100)}% confidence
+            </span>
+          )}
         </p>
 
         {evidence && (
           <details className="card__evidence">
             <summary>Why?</summary>
-            <p>{evidence.evidence}</p>
-            {evidence.evidenceUrl && (
-              <a href={evidence.evidenceUrl} target="_blank" rel="noreferrer noopener">
-                Source: {evidence.source}
+            <p>{evidence}</p>
+            {evidenceUrl && (
+              <a href={evidenceUrl} target="_blank" rel="noreferrer noopener">
+                Source: {source}
               </a>
             )}
           </details>

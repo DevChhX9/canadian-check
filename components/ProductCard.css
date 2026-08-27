@@ -45,13 +45,15 @@
 .tier__conf { opacity: 0.75; font-size: 0.72rem; }
 
 /* Colour is a reinforcement, never the only signal — the text label always
-   states the tier, so this stays readable for colour-blind users. */
-.tier--best    { background: #d8f3dc; color: #14532d; border-color: #74c69d; }
-.tier--good    { background: #e6f4d7; color: #2d4a10; border-color: #a3c585; }
-.tier--mixed   { background: #fff3cd; color: #664d03; border-color: #ffda6a; }
-.tier--weak    { background: #ffe5d0; color: #7c3a10; border-color: #ffb877; }
-.tier--no      { background: #fde2e1; color: #7f1d1d; border-color: #f5a3a0; }
-.tier--unknown { background: var(--muted-bg); color: var(--muted); border-color: var(--line); }
+   states the tier, so this stays readable for colour-blind users.
+   Defined as tokens so dark mode can swap them; hardcoding the light pastels
+   left dark-mode badges as bright blocks with unreadable dark text. */
+.tier--best    { background: var(--t-best-bg);    color: var(--t-best-fg);    border-color: var(--t-best-line); }
+.tier--good    { background: var(--t-good-bg);    color: var(--t-good-fg);    border-color: var(--t-good-line); }
+.tier--mixed   { background: var(--t-mixed-bg);   color: var(--t-mixed-fg);   border-color: var(--t-mixed-line); }
+.tier--weak    { background: var(--t-weak-bg);    color: var(--t-weak-fg);    border-color: var(--t-weak-line); }
+.tier--no      { background: var(--t-no-bg);      color: var(--t-no-fg);      border-color: var(--t-no-line); }
+.tier--unknown { background: var(--muted-bg);     color: var(--muted);        border-color: var(--line); }
 
 .card__evidence { margin-top: 0.6rem; font-size: 0.8rem; }
 .card__evidence summary { cursor: pointer; color: var(--accent); }

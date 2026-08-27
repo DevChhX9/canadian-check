@@ -1,20 +1,25 @@
 import { NextResponse } from 'next/server';
 import { sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { resolveVerdict, TIER_LABEL, isCanadian } from '@/lib/origin';
+import {
+  TIER_LABEL, TIER_RANK, CLAIM_FLOOR, CANADIAN_TIERS,
+  tierRankCaseSql, isCanadian,
+} from '@/lib/origin';
 
 // Never prerender — results depend on the query string.
 export const dynamic = 'force-dynamic';
 
 const Q_RE = /^[\p{L}\p{N}\s'’&.,-]{1,100}$/u;
-const TIERS = new Set(['product_of_canada', 'made_in_canada', 'made_in_canada_imported', 'prepared_in_canada', 'foreign', 'unknown']);
+const TIERS = new Set(Object.keys(TIER_RANK));
+const MAX_LIMIT = 48;
 
 export async function GET(request) {
   const params = request.nextUrl.searchParams;
   const q = (params.get('q') || '').trim();
   const tier = params.get('tier');
   const canadianOnly = params.get('canadian') === '1';
-  const limit = Math.min(Number(params.get('limit')) || 24, 50);
+  const limit = Math.min(Math.max(Number(params.get('limit')) || 24, 1), MAX_LIMIT);
+  const offset = Math.max(Number(params.get('offset')) || 0, 0);
 
   if (q && !Q_RE.test(q)) {
     return NextResponse.json({ error: 'Invalid query' }, { status: 400 });
@@ -23,48 +28,69 @@ export async function GET(request) {
     return NextResponse.json({ error: 'Invalid tier' }, { status: 400 });
   }
 
-  // Trigram similarity when searching, most-recent when browsing.
-  // Aggregating origins as JSON avoids an N+1 round-trip per product — which
-  // matters a lot on neon-http, where every query is its own HTTP request.
+  // Winning claim per product, chosen in the database. DISTINCT ON keeps one
+  // row per GTIN ordered by tier rank then confidence — the same precedence
+  // resolveVerdict() applies in JS, driven by the same TIER_RANK constant.
+  const rank = sql.raw(tierRankCaseSql('o.tier'));
+
+  // Tier filtering MUST happen before LIMIT. Filtering in JS afterwards meant
+  // "Canadian only" returned whatever fraction of an arbitrary 24 rows
+  // qualified — sometimes none, while thousands of matches existed.
+  const tierFilter = tier
+    ? sql`AND COALESCE(best.tier, 'unknown') = ${tier}`
+    : canadianOnly
+      ? sql`AND COALESCE(best.tier, 'unknown') = ANY(${CANADIAN_TIERS})`
+      : sql``;
+
   const rows = await db.execute(sql`
+    WITH best AS (
+      SELECT DISTINCT ON (o.gtin)
+             o.gtin, o.tier, o.confidence, o.source, o.evidence, o.evidence_url
+      FROM origins o
+      WHERE o.confidence >= ${CLAIM_FLOOR}
+      ORDER BY o.gtin, ${rank} DESC, o.confidence DESC
+    )
     SELECT p.gtin, p.name, p.image_url, p.quantity, p.category,
            b.name AS brand, b.ownership,
-           COALESCE(
-             json_agg(json_build_object(
-               'tier', o.tier, 'confidence', o.confidence,
-               'source', o.source, 'evidence', o.evidence, 'evidenceUrl', o.evidence_url
-             )) FILTER (WHERE o.id IS NOT NULL), '[]'
-           ) AS claims
+           COALESCE(best.tier, 'unknown') AS tier,
+           COALESCE(best.confidence, 0) AS confidence,
+           best.evidence, best.evidence_url, best.source,
+           -- Total matching rows, so the UI can page without a second query.
+           count(*) OVER() AS total
     FROM products p
     LEFT JOIN brands b ON b.id = p.brand_id
-    LEFT JOIN origins o ON o.gtin = p.gtin
+    LEFT JOIN best ON best.gtin = p.gtin
     WHERE ${q ? sql`(p.name % ${q} OR p.name ILIKE ${'%' + q + '%'})` : sql`TRUE`}
-    GROUP BY p.gtin, p.name, p.image_url, p.quantity, p.category, b.name, b.ownership
-    ORDER BY ${q ? sql`similarity(p.name, ${q}) DESC` : sql`p.updated_at DESC`}
-    LIMIT ${limit}
+    ${tierFilter}
+    ORDER BY ${q ? sql`similarity(p.name, ${q}) DESC` : sql`p.updated_at DESC`}, p.gtin
+    LIMIT ${limit} OFFSET ${offset}
   `);
 
-  let results = (rows.rows ?? rows).map((r) => {
-    const verdict = resolveVerdict(r.claims);
-    return {
-      gtin: r.gtin,
-      name: r.name,
-      brand: r.brand,
-      imageUrl: r.image_url,
-      quantity: r.quantity,
-      category: r.category,
-      ownership: r.ownership || 'unknown',
-      tier: verdict.tier,
-      tierLabel: TIER_LABEL[verdict.tier],
-      confidence: Number(verdict.confidence.toFixed(2)),
-      canadian: isCanadian(verdict.tier),
-      claims: r.claims,
-    };
+  const list = rows.rows ?? rows;
+  const total = list.length ? Number(list[0].total) : 0;
+
+  const results = list.map((r) => ({
+    gtin: r.gtin,
+    name: r.name,
+    brand: r.brand,
+    imageUrl: r.image_url,
+    quantity: r.quantity,
+    category: r.category,
+    ownership: r.ownership || 'unknown',
+    tier: r.tier,
+    tierLabel: TIER_LABEL[r.tier],
+    confidence: Number(Number(r.confidence).toFixed(2)),
+    canadian: isCanadian(r.tier),
+    evidence: r.evidence,
+    evidenceUrl: r.evidence_url,
+    source: r.source,
+  }));
+
+  return NextResponse.json({
+    total,
+    offset,
+    limit,
+    hasMore: offset + results.length < total,
+    results,
   });
-
-  // Filter after resolution — the verdict isn't a stored column.
-  if (tier) results = results.filter((r) => r.tier === tier);
-  if (canadianOnly) results = results.filter((r) => r.canadian);
-
-  return NextResponse.json({ count: results.length, results });
 }
