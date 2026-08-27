@@ -7,7 +7,7 @@ import {
   tierRankCaseSql, isCanadian, explainConfidence, TIER_EXPLAINER,
 } from '@/lib/origin';
 
-// Never prerender — results depend on the query string.
+// Never prerender, results depend on the query string.
 export const dynamic = 'force-dynamic';
 
 const Q_RE = /^[\p{L}\p{N}\s'’&.,-]{1,100}$/u;
@@ -35,13 +35,13 @@ export async function GET(request) {
   }
 
   // Winning claim per product, chosen in the database. DISTINCT ON keeps one
-  // row per GTIN ordered by tier rank then confidence — the same precedence
+  // row per GTIN ordered by tier rank then confidence, the same precedence
   // resolveVerdict() applies in JS, driven by the same TIER_RANK constant.
   const rank = sql.raw(tierRankCaseSql('o.tier'));
 
   // Tier filtering MUST happen before LIMIT. Filtering in JS afterwards meant
   // "Canadian only" returned whatever fraction of an arbitrary 24 rows
-  // qualified — sometimes none, while thousands of matches existed.
+  // qualified, sometimes none, while thousands of matches existed.
   // Build the IN list one placeholder at a time. Passing a JS array to Drizzle
   // expands it as a row constructor -- `= ANY(($2, $3, $4))` -- which is not
   // valid SQL. sql.join keeps each value a separate bound parameter.
@@ -102,7 +102,7 @@ export async function GET(request) {
     evidenceUrl: r.evidence_url,
     source: r.source,
     explainer: TIER_EXPLAINER[r.tier],
-    // Why this score and not a higher one — so the user never has to guess
+    // Why this score and not a higher one, so the user never has to guess
     // what "55% confidence" is measuring.
     confidenceReason: explainConfidence({
       tier: r.tier,

@@ -19,7 +19,7 @@ export default defineConfig({
   branch: (branch) => {
     // Cost control, not a style choice. The Neon free plan allows 100 CU-hours
     // per month. Default autoscale ceiling is 2 CU, and the Open Food Facts
-    // ingest writes ~100k rows — enough to burn the monthly budget roughly 8x
+    // ingest writes ~100k rows, enough to burn the monthly budget roughly 8x
     // faster than necessary. Pin the ceiling low; this workload is I/O-bound
     // on HTTP round-trips to OFF, not on Postgres CPU.
     // NOTE: suspendTimeout is deliberately absent. The Neon free plan rejects

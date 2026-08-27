@@ -12,7 +12,7 @@
  * ever fill price/stock, never origin.
  *
  * Polite by construction: OFF caps search at ~10 req/min. We sleep between
- * pages and send a real User-Agent. Do not lower REQUEST_DELAY_MS — getting the
+ * pages and send a real User-Agent. Do not lower REQUEST_DELAY_MS, getting the
  * project IP-banned from OFF costs you the entire dataset.
  *
  *   npm run ingest              # resume from checkpoint
@@ -47,7 +47,7 @@ const maxPages = Number(args[args.indexOf('--pages') + 1]) || Infinity;
 const reset = args.includes('--reset');
 
 const dbUrl = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
-if (!dbUrl) throw new Error('DATABASE_URL missing — create .env.local from .env.example');
+if (!dbUrl) throw new Error('DATABASE_URL missing, create .env.local from .env.example');
 const db = drizzle(neon(dbUrl), { schema });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -87,7 +87,7 @@ async function fetchPage(page) {
     await sleep(wait);
   }
   // Resume state is already saved, so re-running picks up from this page.
-  throw new Error(`page ${page} failed after ${MAX_ATTEMPTS} attempts — OFF may be down. Re-run to resume.`);
+  throw new Error(`page ${page} failed after ${MAX_ATTEMPTS} attempts. OFF may be down. Re-run to resume.`);
 }
 
 const brandCache = new Map();
@@ -160,7 +160,7 @@ async function ingestPage(items) {
       });
     }
 
-    // Ownership hint only — deliberately NOT written to the origins table.
+    // Ownership hint only, deliberately NOT written to the origins table.
     const own = ownershipFromGtin(gtin);
     if (own.ownership === 'canadian' && brandId) {
       await db.update(brands)

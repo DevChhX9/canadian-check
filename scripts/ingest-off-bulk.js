@@ -89,7 +89,7 @@ async function upsertBrands(names) {
     .filter((b) => b.slug);
   if (!values.length) return;
 
-  // Deduplicate within the batch — Postgres rejects an ON CONFLICT that hits
+  // Deduplicate within the batch. Postgres rejects an ON CONFLICT that hits
   // the same target row twice in one statement.
   const seen = new Map();
   for (const v of values) seen.set(v.slug, v);
@@ -169,7 +169,7 @@ async function flush(batch) {
 async function main() {
   console.log(`Source: ${sourceKey} (${SOURCE.kind})`);
   console.log(`Streaming ${SOURCE.url}`);
-  console.log('Filtering to Canada in flight — the archive is never written to disk.\n');
+  console.log('Filtering to Canada in flight, the archive is never written to disk.\n');
 
   const res = await fetch(SOURCE.url, { headers: { 'User-Agent': USER_AGENT } });
   if (!res.ok) throw new Error(`Download failed: HTTP ${res.status}`);

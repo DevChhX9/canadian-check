@@ -20,7 +20,7 @@ await sql`CREATE INDEX IF NOT EXISTS products_updated_idx ON products (updated_a
 /**
  * Matches the DISTINCT ON in /api/products exactly: same expression, same sort
  * direction, same partial predicate. Built from tierRankCaseSql so it stays in
- * lockstep with TIER_RANK — if the ranking changes, re-running this rebuilds
+ * lockstep with TIER_RANK, if the ranking changes, re-running this rebuilds
  * the index to match.
  */
 const rank = tierRankCaseSql('tier');

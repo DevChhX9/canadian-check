@@ -4,7 +4,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 /**
- * ORIGIN TIERS — mirror CFIA labelling rules exactly.
+ * ORIGIN TIERS, mirror CFIA labelling rules exactly.
  * Do not collapse these into a boolean. "Is it Canadian?" has four legally
  * distinct answers and users will (correctly) call out any app that fakes it.
  */
@@ -14,7 +14,7 @@ export const ORIGIN_TIERS = /** @type {const} */ ([
   'made_in_canada_imported',// same, but qualifier "from imported ingredients"
   'prepared_in_canada',     // packaged/assembled only
   'foreign',                // confirmed made elsewhere
-  'unknown',                // no evidence yet — the honest default
+  'unknown',                // no evidence yet, the honest default
 ]);
 
 export const OWNERSHIP = /** @type {const} */ ([
@@ -44,7 +44,7 @@ export const brands = pgTable('brands', {
 export const PRODUCT_KINDS = /** @type {const} */ (['food', 'beauty', 'household']);
 
 export const products = pgTable('products', {
-  // GTIN-14, left-padded. Storing as text keeps leading zeros — never use bigint here.
+  // GTIN-14, left-padded. Storing as text keeps leading zeros, never use bigint here.
   gtin: text('gtin').primaryKey(),
   name: text('name').notNull(),
   brandId: integer('brand_id').references(() => brands.id),
@@ -69,7 +69,7 @@ export const origins = pgTable('origins', {
   id: serial('id').primaryKey(),
   gtin: text('gtin').notNull().references(() => products.gtin, { onDelete: 'cascade' }),
   tier: text('tier').notNull().default('unknown'),
-  // 0..1 — how much we trust this single claim. Aggregated at read time.
+  // 0..1, how much we trust this single claim. Aggregated at read time.
   confidence: real('confidence').notNull().default(0.5),
   source: text('source').notNull(),        // 'openfoodfacts' | 'gs1' | 'user' | 'label_text'
   evidence: text('evidence'),              // raw string that justified the tier
@@ -83,7 +83,7 @@ export const origins = pgTable('origins', {
 /**
  * Retailer price/stock. Deliberately isolated from `origins` so a dead scraper
  * never corrupts the origin dataset.
- * PRUNE THIS TABLE — 90d retention. It is what will blow the 0.5GB Neon cap.
+ * PRUNE THIS TABLE, 90d retention. It is what will blow the 0.5GB Neon cap.
  */
 export const listings = pgTable('listings', {
   id: serial('id').primaryKey(),
@@ -99,7 +99,7 @@ export const listings = pgTable('listings', {
   index('listings_scraped_idx').on(t.scrapedAt),
 ]);
 
-/** User-submitted label photos. Moderation queue — never trusted directly. */
+/** User-submitted label photos. Moderation queue, never trusted directly. */
 export const submissions = pgTable('submissions', {
   id: serial('id').primaryKey(),
   gtin: text('gtin').notNull(),

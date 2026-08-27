@@ -11,7 +11,7 @@ function getDb() {
     throw new Error('DATABASE_URL missing. Copy .env.example -> .env.local and paste your Neon POOLED connection string.');
   }
   // neon-http: one HTTP round-trip per query, no long-lived socket. This is what
-  // keeps Vercel serverless from exhausting Postgres connections — the URL must
+  // keeps Vercel serverless from exhausting Postgres connections, the URL must
   // be the *-pooler* one from the Neon dashboard.
   _db = drizzle(neon(url), { schema });
   return _db;

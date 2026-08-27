@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 
-// `neon checkout` writes to .env.local, not .env — load it explicitly.
+// `neon checkout` writes to .env.local, not .env, load it explicitly.
 dotenv.config({ path: '.env.local' });
 
 /** @type {import('drizzle-kit').Config} */

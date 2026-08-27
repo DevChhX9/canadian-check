@@ -1,6 +1,6 @@
 # Canadian Check
 
-Find out whether a product sold in Canada is *actually* Canadian — and at which
+Find out whether a product sold in Canada is *actually* Canadian, and at which
 of the four CFIA tiers.
 
 ## Why four tiers, not a checkmark
@@ -15,19 +15,18 @@ of the four CFIA tiers.
 Ownership is a **separate axis**. A Canadian-owned brand can sell imported goods.
 
 > **The barcode trap:** GTIN prefixes `754`/`755` mean the company registered with
-> GS1 Canada — *not* that the product was made in Canada. `lib/origin.js` keeps
+> GS1 Canada, *not* that the product was made in Canada. `lib/origin.js` keeps
 > this strictly on the ownership axis. Do not "simplify" that.
 
 ## Stack
 
-- Next.js 16 (App Router, JS) — Vercel
+- Next.js 16 (App Router, JS). Vercel
 - Neon serverless Postgres + Drizzle ORM
 - Open Food Facts (ODbL) as the origin dataset
 
 ## Setup
 
-1. Create a Neon project at <https://neon.com> — pick region **AWS US East 2 (Ohio)**
-   — Neon has no Canadian region, and Ohio is the lowest-latency option for
+1. Create a Neon project at <https://neon.com>, pick region **AWS US East 2 (Ohio)**. Neon has no Canadian region, and Ohio is the lowest-latency option for
    southern Ontario. The region cannot be changed later without a dump/restore.
 2. Copy both connection strings into `.env.local`:
 
@@ -98,7 +97,7 @@ npm run dev
 
 100 CU-hours/month, 0.5 GB storage, compute sleeps after 5 min idle.
 
-- **Do not** cron-ping to stay warm — 24/7 at 0.25 CU needs ~182 CU-hours and
+- **Do not** cron-ping to stay warm, 24/7 at 0.25 CU needs ~182 CU-hours and
   you'd be cut off around day 16.
 - Cap the compute ceiling in the Neon dashboard. Autoscale to 2 CU burns quota
   **8× faster**, and a bulk ingest will happily do that.
@@ -121,14 +120,13 @@ shows the ~4,177 verified products rather than a wall of "Unverified".
 
 ## Data sources, in order of preference
 
-1. **Open Food Facts** — open licence, has origin fields. Zero legal risk. *(wired)*
-2. **GS1 Canada prefixes** — ownership signal only. *(wired)*
-3. **CFIA licence/recall registries** — confirms Canadian facilities. *(todo)*
-4. **Retailer storefront APIs** — price and stock only, never origin. *(todo)*
+1. **Open Food Facts**, open licence, has origin fields. Zero legal risk. *(wired)*
+2. **GS1 Canada prefixes**, ownership signal only. *(wired)*
+3. **CFIA licence/recall registries**, confirms Canadian facilities. *(todo)*
+4. **Retailer storefront APIs**, price and stock only, never origin. *(todo)*
 
 > Retailer terms of service prohibit scraping, and Loblaws/Walmart/Costco run
-> bot detection. Scrapers are a pluggable source for price/availability only —
-> the origin dataset never depends on them, so a blocked scraper degrades the
+> bot detection. Scrapers are a pluggable source for price/availability only, > the origin dataset never depends on them, so a blocked scraper degrades the
 > app instead of breaking it.
 
 ## Layout
@@ -137,10 +135,10 @@ shows the ~4,177 verified products rather than a wall of "Unverified".
 app/
   page.js                    search UI
   api/products/route.js      GET ?q=&tier=&canadian=1
-  api/lookup/[gtin]/route.js GET barcode lookup — mobile hot path
+  api/lookup/[gtin]/route.js GET barcode lookup, mobile hot path
 components/                  ProductCard (+ paired .css)
 db/schema.js                 brands, products, origins, listings, submissions
-lib/origin.js                CFIA tier classification — the core logic
+lib/origin.js                CFIA tier classification, the core logic
 scripts/
   ingest-off.js              resumable, rate-limited OFF ingest
   post-migrate.js            pg_trgm extension + GIN indexes

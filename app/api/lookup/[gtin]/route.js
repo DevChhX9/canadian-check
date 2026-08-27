@@ -39,7 +39,7 @@ export async function GET(_request, { params }) {
 
   if (!r) {
     // Unknown product still returns 200 with a useful shell so the scanner can
-    // offer "help us out — photograph the label" instead of showing an error.
+    // offer "help us out, photograph the label" instead of showing an error.
     return NextResponse.json({
       found: false,
       gtin,

@@ -4,40 +4,45 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import ProductCard from '@/components/ProductCard';
 import './page.css';
 
-const FILTERS = [
-  { key: '', label: 'All products' },
-  { key: 'canadian', label: 'Canadian only' },
-  { key: 'product_of_canada', label: 'Product of Canada' },
-  { key: 'made_in_canada', label: 'Made in Canada' },
-  { key: 'prepared_in_canada', label: 'Prepared in Canada' },
-  { key: 'unknown', label: 'Unverified' },
-];
-
 /**
- * Separate axis from origin tier. These map to the Open*Facts database a
- * product came from, stored as products.kind.
+ * Category axis. Maps to products.kind, which records the Open*Facts database
+ * a product came from.
  */
 const KINDS = [
+  { key: '', label: 'Everything', short: 'All' },
+  { key: 'food', label: 'Food and drink', short: 'Food' },
+  { key: 'beauty', label: 'Skin and body care', short: 'Skin' },
+];
+
+/** Origin axis, kept separate from category so the two never read as one list. */
+const FILTERS = [
+  { key: 'canadian', label: 'Canadian' },
   { key: '', label: 'Everything' },
-  { key: 'food', label: 'Food & drink' },
-  { key: 'beauty', label: 'Skin care & hygiene' },
+  { key: 'product_of_canada', label: 'Product of Canada' },
+  { key: 'made_in_canada', label: 'Made in Canada' },
+  { key: 'prepared_in_canada', label: 'Prepared here' },
+  { key: 'unknown', label: 'Unverified' },
 ];
 
 const PAGE_SIZE = 24;
 
 export default function Home() {
   const [q, setQ] = useState('');
-  // Defaults to Canadian: 93% of the dataset has no origin evidence, so an
-  // unfiltered landing view is a wall of grey "Unverified" cards that makes
-  // the app look broken rather than honest.
+  /*
+   * Defaults to Canadian. 93% of the dataset carries no origin evidence, so an
+   * unfiltered landing view is a wall of "Unverified" cards that reads as a
+   * broken app rather than an honest one.
+   */
   const [filter, setFilter] = useState('canadian');
   const [kind, setKind] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+
   const [results, setResults] = useState([]);
   const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);
-  const [status, setStatus] = useState('idle');
+  const [status, setStatus] = useState('loading');
 
-  // Guards against a slow first request overwriting a newer one's results.
+  // Stops a slow early request from overwriting a newer one's results.
   const requestId = useRef(0);
 
   const load = useCallback(async (offset, signal) => {
@@ -53,7 +58,7 @@ export default function Home() {
     try {
       const res = await fetch(`/api/products?${params}`, { signal });
       const data = await res.json();
-      if (id !== requestId.current) return; // a newer request already won
+      if (id !== requestId.current) return;
       setResults((prev) => (offset === 0 ? data.results : [...prev, ...data.results]));
       setTotal(data.total || 0);
       setHasMore(Boolean(data.hasMore));
@@ -65,94 +70,149 @@ export default function Home() {
 
   useEffect(() => {
     const controller = new AbortController();
-    // Debounce: Neon's free tier meters compute hours, so every avoided query
-    // is budget saved. 300ms is the sweet spot for type-ahead.
+    // Debounced: Neon's free tier meters compute hours, so an avoided query is
+    // budget saved.
     const t = setTimeout(() => load(0, controller.signal), 300);
     return () => { clearTimeout(t); controller.abort(); };
   }, [load]);
 
+  const activeFilter = FILTERS.find((f) => f.key === filter);
+  const countLabel = total.toLocaleString('en-CA');
+
   return (
-    <main className="page">
+    <>
+      <a className="skip-link" href="#results">Skip to results</a>
+
       <header className="hero">
-        <h1 className="hero__title">Is it actually Canadian?</h1>
-        <p className="hero__sub">
-          Search groceries, health and household products sold in Canada — and see
-          the difference between <strong>Product of Canada</strong>, <strong>Made in
-          Canada</strong>, and merely <strong>packaged here</strong>.
-        </p>
+        <div className="shell">
+          <h1 className="hero__title">Is it actually Canadian?</h1>
+          <p className="hero__sub">
+            Groceries and personal care sold in Canada, sorted by what the label
+            can actually prove.
+          </p>
+        </div>
       </header>
 
-      <nav className="tabs" aria-label="Product category">
-        {KINDS.map((k) => (
-          <button
-            key={k.key || 'all'}
-            type="button"
-            className={`tab ${kind === k.key ? 'tab--on' : ''}`}
-            aria-current={kind === k.key ? 'page' : undefined}
-            onClick={() => setKind(k.key)}
-          >
-            {k.label}
-          </button>
-        ))}
-      </nav>
+      <div className="bar">
+        <div className="shell">
+          <nav className="tabs" aria-label="Product category">
+            {KINDS.map((k) => (
+              <button
+                key={k.key || 'all'}
+                type="button"
+                className={`tab ${kind === k.key ? 'is-on' : ''}`}
+                aria-current={kind === k.key ? 'page' : undefined}
+                onClick={() => setKind(k.key)}
+              >
+                <span className="tab__long">{k.label}</span>
+                <span className="tab__short" aria-hidden="true">{k.short}</span>
+              </button>
+            ))}
+          </nav>
 
-      <section className="controls">
-        <label className="search" htmlFor="product-search">
-          <span className="visually-hidden">Search products</span>
-          <input
-            id="product-search"
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Try “maple syrup”, “ketchup”, “oats”…"
-            autoComplete="off"
-          />
-        </label>
+          <div className="find">
+            <label className="find__search" htmlFor="product-search">
+              <span className="visually-hidden">Search products by name</span>
+              <input
+                id="product-search"
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search maple syrup, shampoo, oats"
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+            </label>
 
-        <div className="chips" role="group" aria-label="Filter by origin">
-          {FILTERS.map((f) => (
+            {/*
+              Filters collapse behind one control. Six chips plus three tabs on
+              a phone is clutter; this keeps one row visible and the rest a tap
+              away, with the active choice always named on the button.
+            */}
             <button
-              key={f.key || 'all'}
               type="button"
-              className={`chip ${filter === f.key ? 'chip--on' : ''}`}
-              aria-pressed={filter === f.key}
-              onClick={() => setFilter(f.key)}
+              className="find__toggle"
+              aria-expanded={showFilters}
+              aria-controls="origin-filters"
+              onClick={() => setShowFilters((v) => !v)}
             >
-              {f.label}
+              <span className="find__toggleLabel">Origin</span>
+              <span className="find__toggleValue">{activeFilter?.label ?? 'Everything'}</span>
             </button>
-          ))}
+          </div>
+
+          <div id="origin-filters" className="chips" hidden={!showFilters}>
+            <fieldset className="chips__set">
+              <legend className="visually-hidden">Filter by origin</legend>
+              {FILTERS.map((f) => (
+                <button
+                  key={f.key || 'all'}
+                  type="button"
+                  className={`chip ${filter === f.key ? 'is-on' : ''}`}
+                  aria-pressed={filter === f.key}
+                  onClick={() => setFilter(f.key)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </fieldset>
+          </div>
         </div>
-      </section>
+      </div>
 
-      {/* Screen readers get result counts announced without a visual jump. */}
-      <p className="status" role="status" aria-live="polite">
-        {status === 'loading' && 'Searching…'}
-        {status === 'error' && 'Something went wrong. Try again.'}
-        {(status === 'done' || status === 'loading-more') && total > 0
-          && `Showing ${results.length} of ${total.toLocaleString('en-CA')}`}
-      </p>
-
-      <section className="grid">
-        {results.map((p) => <ProductCard key={p.gtin} product={p} />)}
-      </section>
-
-      {hasMore && (
-        <button
-          type="button"
-          className="more"
-          onClick={() => load(results.length)}
-          disabled={status === 'loading-more'}
-        >
-          {status === 'loading-more' ? 'Loading…' : `Load ${PAGE_SIZE} more`}
-        </button>
-      )}
-
-      {status === 'done' && !results.length && (
-        <p className="empty">
-          No matches. Try a broader search, or run <code>npm run ingest</code> to
-          load more of the Open Food Facts Canada dataset.
+      <main className="shell" id="results">
+        {/* Announced to screen readers without shifting the layout. */}
+        <p className="status" role="status" aria-live="polite">
+          {status === 'loading' && 'Searching'}
+          {status === 'error' && 'Something went wrong. Please try again.'}
+          {(status === 'done' || status === 'loading-more') && total > 0
+            && `Showing ${results.length} of ${countLabel}`}
+          {status === 'done' && total === 0 && 'No matching products'}
         </p>
-      )}
-    </main>
+
+        {status === 'done' && total === 0 ? (
+          <div className="empty">
+            <p className="empty__title">Nothing matched that.</p>
+            <p>Try a shorter search, or widen the origin filter to Everything.</p>
+          </div>
+        ) : (
+          <ul className="grid">
+            {results.map((p) => (
+              <li key={p.gtin}>
+                <ProductCard product={p} />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {hasMore && (
+          <button
+            type="button"
+            className="more"
+            onClick={() => load(results.length)}
+            disabled={status === 'loading-more'}
+          >
+            {status === 'loading-more' ? 'Loading' : `Show ${PAGE_SIZE} more`}
+          </button>
+        )}
+      </main>
+
+      <footer className="foot">
+        <div className="shell">
+          <p>
+            Origin data from{' '}
+            <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer noopener">
+              Open Food Facts
+            </a>{' '}
+            and{' '}
+            <a href="https://world.openbeautyfacts.org" target="_blank" rel="noreferrer noopener">
+              Open Beauty Facts
+            </a>. Tiers follow CFIA labelling rules. Most products carry no
+            origin evidence at all, and those are shown as unverified rather
+            than guessed at.
+          </p>
+        </div>
+      </footer>
+    </>
   );
 }
