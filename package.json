@@ -14,7 +14,8 @@
     "prune": "node --env-file=.env.local scripts/prune-listings.js",
     "db:index": "node --env-file=.env.local scripts/post-migrate.js",
     "ingest:search": "node --env-file=.env.local scripts/ingest-off.js",
-    "assortment": "node --env-file=.env.local scripts/scrape-retailer.js"
+    "assortment": "node --env-file=.env.local scripts/scrape-retailer.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@neon/config": "^1.0.4",

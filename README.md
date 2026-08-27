@@ -107,6 +107,38 @@ npm run dev
 npm run prune
 ```
 
+## Tests
+
+```bash
+npm test
+```
+
+Covers `lib/origin.js`, which is the part that can be wrong without anyone
+noticing: a verdict that is quietly too generous looks exactly like a correct
+one. Several cases are regressions for bugs that actually shipped and are
+marked as such, including the GS1 prefix being ownership rather than origin,
+"Prepared in Canada" not counting as Canadian, and inferred claims clearing the
+confidence floor.
+
+## Deployment
+
+Vercel, zero config. The one required setting is the database URL.
+
+1. Push to GitHub, then import the repo at vercel.com/new
+2. Add an environment variable named `DATABASE_URL`, set to the Neon **pooled**
+   connection string, the one whose host contains `-pooler`
+3. Deploy
+
+`DATABASE_URL_UNPOOLED` is only used by the ingest and index scripts, which run
+locally, so it does not need to exist in Vercel.
+
+The Neon Vercel integration will wire both variables automatically if you would
+rather not paste them.
+
+> Neon's free plan sleeps the compute after 5 minutes idle, so the first request
+> after a quiet period pays a cold start of roughly half a second. Every request
+> after that is warm.
+
 ## Coverage reality
 
 Of 117,468 Canadian food products, **only ~7% carry any origin evidence** -
