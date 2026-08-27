@@ -9,6 +9,9 @@ export const metadata = {
   description:
     'Search groceries and personal care products sold in Canada by real CFIA origin tiers: Product of Canada, Made in Canada, or only packaged here.',
   alternates: { canonical: '/' },
+  // Google Search Console. Kept alongside the file in public/, since the two
+  // verification methods are independent and either one can be revoked.
+  verification: { google: 'udwMQQVarhX1Jan4jeIhiZ1p4RYUeSEe_YscyWXDjJg' },
   openGraph: {
     title: 'Canadian Check: is it actually made in Canada?',
     description:
