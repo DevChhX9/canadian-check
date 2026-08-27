@@ -159,6 +159,11 @@
 /*
  * One column on phones, filling out as space allows. auto-fill with a minimum
  * keeps the last row from stretching into oversized cards.
+ *
+ * align-items: start is load-bearing. Grid items stretch to the tallest cell in
+ * their row by default, so opening one card's evidence panel would drag every
+ * card beside it to the same height, leaving them mostly empty. Each card now
+ * sizes to its own content and expands independently.
  */
 .grid {
   display: grid;
@@ -167,6 +172,7 @@
   padding: 0;
   list-style: none;
   grid-template-columns: 1fr;
+  align-items: start;
 }
 @media (min-width: 560px) {
   .grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.85rem; }

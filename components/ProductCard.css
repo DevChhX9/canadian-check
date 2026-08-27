@@ -1,7 +1,6 @@
 .card {
   display: flex;
   gap: 0.85rem;
-  height: 100%;
   padding: 0.85rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -93,8 +92,14 @@
 .tier--no      { background: var(--t-no-bg);    color: var(--t-no-fg);    border-color: var(--t-no-line); }
 .tier--unknown { background: var(--muted-bg);   color: var(--muted);      border-color: var(--line); }
 
-/* Evidence disclosure */
-.ev { width: 100%; margin-top: auto; padding-top: 0.5rem; }
+/*
+ * Evidence disclosure.
+ *
+ * No margin-top:auto here. Pushing it to the bottom of the card only makes
+ * sense when cards share a row height, and they deliberately no longer do:
+ * expanding one card must not stretch its neighbours.
+ */
+.ev { width: 100%; padding-top: 0.5rem; }
 
 .ev__summary {
   display: flex;
