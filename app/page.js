@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ProductCard from '@/components/ProductCard';
+import HowItWorks from '@/components/HowItWorks';
 import './page.css';
 
 /**
@@ -90,6 +91,7 @@ export default function Home() {
             Groceries and personal care sold in Canada, sorted by what the label
             can actually prove.
           </p>
+          <HowItWorks />
         </div>
       </header>
 

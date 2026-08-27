@@ -1,0 +1,88 @@
+.howBtn {
+  align-self: flex-start;
+  margin-top: 0.6rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .howBtn:hover { color: var(--fg); border-color: var(--line-strong); }
+}
+
+.how {
+  margin-top: 0.9rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.how[hidden] { display: none; }
+
+.how__title {
+  margin: 0 0 0.35rem;
+  font-size: 1.02rem;
+  font-weight: 650;
+}
+.how__lede {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.how__tiers {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.9rem 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 680px) {
+  .how__tiers { grid-template-columns: 1fr 1fr; gap: 0.7rem 1.4rem; }
+}
+
+/* Badge above its explanation, so the two stay associated when it wraps. */
+.how__tier {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+.how__tier p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.how__tips {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+.how__tip {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.how__tip strong { color: var(--fg); font-weight: 600; }
+
+.how__done {
+  margin-top: 1rem;
+  padding: 0.55rem 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}

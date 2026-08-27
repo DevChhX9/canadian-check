@@ -7,6 +7,7 @@
 }
 
 .hero { padding: clamp(1.75rem, 6vw, 3rem) 0 clamp(1rem, 3vw, 1.5rem); }
+.hero .shell { display: flex; flex-direction: column; }
 .hero__title {
   margin: 0 0 0.4rem;
   /* Fluid type: 1.65rem on a small phone up to 2.9rem on desktop. */
