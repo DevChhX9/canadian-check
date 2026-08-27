@@ -41,7 +41,12 @@ export const brands = pgTable('brands', {
  * with identical schemas: food is Open Food Facts, beauty is Open Beauty Facts
  * (skin care, body, hygiene), household is Open Products Facts.
  */
-export const PRODUCT_KINDS = /** @type {const} */ (['food', 'beauty', 'household']);
+export const PRODUCT_KINDS = /** @type {const} */ ([
+  'food', 'beauty', 'household',
+  // Discovered from a retailer sitemap, which says nothing about what the
+  // product is. Honest placeholder until an enrichment pass classifies it.
+  'unknown',
+]);
 
 export const products = pgTable('products', {
   // GTIN-14, left-padded. Storing as text keeps leading zeros, never use bigint here.
@@ -97,6 +102,9 @@ export const listings = pgTable('listings', {
 }, (t) => [
   index('listings_gtin_idx').on(t.gtin),
   index('listings_scraped_idx').on(t.scrapedAt),
+  // One row per product per retailer per store, so re-running an assortment
+  // pass updates in place instead of piling up duplicates.
+  uniqueIndex('listings_gtin_retailer_idx').on(t.gtin, t.retailer, t.storeId),
 ]);
 
 /** User-submitted label photos. Moderation queue, never trusted directly. */
