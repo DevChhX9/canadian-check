@@ -1,36 +1,113 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Canadian Check
 
-## Getting Started
+Find out whether a product sold in Canada is *actually* Canadian — and at which
+of the four CFIA tiers.
 
-First, run the development server:
+## Why four tiers, not a checkmark
+
+| Tier | Legal meaning |
+|---|---|
+| **Product of Canada** | ≥98% Canadian ingredients, processing and labour |
+| **Made in Canada** | Last substantial transformation in Canada, ≥51% Canadian production cost |
+| **Made in Canada (imported ingredients)** | Same, but CFIA requires the qualifier |
+| **Prepared in Canada** | Packaged or assembled here only |
+
+Ownership is a **separate axis**. A Canadian-owned brand can sell imported goods.
+
+> **The barcode trap:** GTIN prefixes `754`/`755` mean the company registered with
+> GS1 Canada — *not* that the product was made in Canada. `lib/origin.js` keeps
+> this strictly on the ownership axis. Do not "simplify" that.
+
+## Stack
+
+- Next.js 16 (App Router, JS) — Vercel
+- Neon serverless Postgres + Drizzle ORM
+- Open Food Facts (ODbL) as the origin dataset
+
+## Setup
+
+1. Create a Neon project at <https://neon.com> — pick region **AWS US East 2 (Ohio)**
+   — Neon has no Canadian region, and Ohio is the lowest-latency option for
+   southern Ontario. The region cannot be changed later without a dump/restore.
+2. Copy both connection strings into `.env.local`:
+
+```bash
+cp .env.example .env.local
+```
+
+   `DATABASE_URL` must be the **pooled** one (host contains `-pooler`).
+   `DATABASE_URL_UNPOOLED` is the direct one, used only by ingest scripts.
+
+3. Create the tables and indexes:
+
+```bash
+npm run db:push
+```
+
+```bash
+npm run db:index
+```
+
+4. Load data. Start with a smoke test, then the full run:
+
+```bash
+npm run ingest -- --pages 3
+```
+
+```bash
+npm run ingest
+```
+
+5. Run it:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Neon free-tier budget
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+100 CU-hours/month, 0.5 GB storage, compute sleeps after 5 min idle.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Do not** cron-ping to stay warm — 24/7 at 0.25 CU needs ~182 CU-hours and
+  you'd be cut off around day 16.
+- Cap the compute ceiling in the Neon dashboard. Autoscale to 2 CU burns quota
+  **8× faster**, and a bulk ingest will happily do that.
+- `listings` is the table that eats storage. Run the retention job weekly:
 
-## Learn More
+```bash
+npm run prune
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Data sources, in order of preference
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Open Food Facts** — open licence, has origin fields. Zero legal risk. *(wired)*
+2. **GS1 Canada prefixes** — ownership signal only. *(wired)*
+3. **CFIA licence/recall registries** — confirms Canadian facilities. *(todo)*
+4. **Retailer storefront APIs** — price and stock only, never origin. *(todo)*
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+> Retailer terms of service prohibit scraping, and Loblaws/Walmart/Costco run
+> bot detection. Scrapers are a pluggable source for price/availability only —
+> the origin dataset never depends on them, so a blocked scraper degrades the
+> app instead of breaking it.
 
-## Deploy on Vercel
+## Layout
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+app/
+  page.js                    search UI
+  api/products/route.js      GET ?q=&tier=&canadian=1
+  api/lookup/[gtin]/route.js GET barcode lookup — mobile hot path
+components/                  ProductCard (+ paired .css)
+db/schema.js                 brands, products, origins, listings, submissions
+lib/origin.js                CFIA tier classification — the core logic
+scripts/
+  ingest-off.js              resumable, rate-limited OFF ingest
+  post-migrate.js            pg_trgm extension + GIN indexes
+  prune-listings.js          90-day retention
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Next
+
+- Expo mobile app consuming `/api/lookup/[gtin]` via `expo-camera`
+- User label-photo submissions (`submissions` table exists, no UI yet)
+- Loblaws price scraper

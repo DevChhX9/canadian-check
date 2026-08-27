@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# ...but the template carries no secrets and new clones need it.
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +41,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.env.local
+
+# Neon CLI workspace link
+.neon
+
+# Local OFF ingest resume token - machine-specific progress, not shared state
+.ingest-state.json
+
+# Agent skills live in .agents/skills; .claude/skills are symlinks to them.
+# Committing both duplicates the content (and Windows materialises the links).
+.claude/skills/

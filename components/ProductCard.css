@@ -1,0 +1,62 @@
+.card {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.card__media { flex: 0 0 96px; }
+.card__media img {
+  width: 96px; height: 96px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #fff;
+}
+.card__placeholder {
+  width: 96px; height: 96px;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  background: var(--muted-bg);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.card__body { min-width: 0; flex: 1; }
+.card__title {
+  margin: 0 0 0.15rem;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.card__brand { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.card__meta { margin: 0.1rem 0 0.5rem; color: var(--muted); font-size: 0.78rem; }
+
+.tier {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  border: 1px solid transparent;
+}
+.tier__label { font-weight: 650; }
+.tier__conf { opacity: 0.75; font-size: 0.72rem; }
+
+/* Colour is a reinforcement, never the only signal — the text label always
+   states the tier, so this stays readable for colour-blind users. */
+.tier--best    { background: #d8f3dc; color: #14532d; border-color: #74c69d; }
+.tier--good    { background: #e6f4d7; color: #2d4a10; border-color: #a3c585; }
+.tier--mixed   { background: #fff3cd; color: #664d03; border-color: #ffda6a; }
+.tier--weak    { background: #ffe5d0; color: #7c3a10; border-color: #ffb877; }
+.tier--no      { background: #fde2e1; color: #7f1d1d; border-color: #f5a3a0; }
+.tier--unknown { background: var(--muted-bg); color: var(--muted); border-color: var(--line); }
+
+.card__evidence { margin-top: 0.6rem; font-size: 0.8rem; }
+.card__evidence summary { cursor: pointer; color: var(--accent); }
+.card__evidence p { margin: 0.4rem 0; color: var(--muted); }
+
+@media (max-width: 480px) {
+  .card { flex-direction: column; }
+}
