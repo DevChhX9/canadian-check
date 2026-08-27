@@ -26,7 +26,27 @@ import { claimsFromOFF, ownershipFromGtin, CLAIM_FLOOR } from '../lib/origin.js'
 
 const { products, brands, origins } = schema;
 
-const CSV_URL = 'https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz';
+/**
+ * The Open*Facts family: separate databases, identical export schema.
+ * `kind` is stored on each product so the UI can offer them as tabs.
+ */
+const SOURCES = {
+  food: {
+    kind: 'food',
+    url: 'https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz',
+    site: 'https://world.openfoodfacts.org',
+  },
+  beauty: {
+    kind: 'beauty',
+    url: 'https://static.openbeautyfacts.org/data/en.openbeautyfacts.org.products.csv.gz',
+    site: 'https://world.openbeautyfacts.org',
+  },
+  household: {
+    kind: 'household',
+    url: 'https://static.openproductsfacts.org/data/en.openproductsfacts.org.products.csv.gz',
+    site: 'https://world.openproductsfacts.org',
+  },
+};
 const CONTACT = process.env.OFF_CONTACT || 'wellfifa22@gmail.com';
 const USER_AGENT = `CanadianCheck/0.1 (${CONTACT})`;
 
@@ -37,6 +57,12 @@ const BATCH = 500;
 
 const args = process.argv.slice(2);
 const maxRows = Number(args[args.indexOf('--limit') + 1]) || Infinity;
+const sourceKey = args.includes('--source') ? args[args.indexOf('--source') + 1] : 'food';
+const SOURCE = SOURCES[sourceKey];
+if (!SOURCE) {
+  console.error(`Unknown --source "${sourceKey}". Options: ${Object.keys(SOURCES).join(', ')}`);
+  process.exit(1);
+}
 
 const db = drizzle(neon(process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL), { schema });
 
@@ -88,6 +114,7 @@ async function flush(batch) {
     category: b.category,
     quantity: b.quantity,
     imageUrl: b.imageUrl,
+    kind: SOURCE.kind,
     updatedAt: new Date(),
   }));
 
@@ -102,6 +129,7 @@ async function flush(batch) {
         name: sql`excluded.name`,
         brandId: sql`excluded.brand_id`,
         imageUrl: sql`excluded.image_url`,
+        kind: sql`excluded.kind`,
         updatedAt: new Date(),
       },
     });
@@ -113,9 +141,9 @@ async function flush(batch) {
       gtin: b.gtin,
       tier: b.claim.tier,
       confidence: b.claim.confidence,
-      source: 'openfoodfacts',
+      source: 'openfoodfacts',  // one claim row per product per upstream source
       evidence: String(b.claim.evidence).slice(0, 500),
-      evidenceUrl: `https://world.openfoodfacts.org/product/${b.rawCode}`,
+      evidenceUrl: `${SOURCE.site}/product/${b.rawCode}`,
       verifiedAt: new Date(),
     });
   }
@@ -139,10 +167,11 @@ async function flush(batch) {
 }
 
 async function main() {
-  console.log(`Streaming ${CSV_URL}`);
+  console.log(`Source: ${sourceKey} (${SOURCE.kind})`);
+  console.log(`Streaming ${SOURCE.url}`);
   console.log('Filtering to Canada in flight — the archive is never written to disk.\n');
 
-  const res = await fetch(CSV_URL, { headers: { 'User-Agent': USER_AGENT } });
+  const res = await fetch(SOURCE.url, { headers: { 'User-Agent': USER_AGENT } });
   if (!res.ok) throw new Error(`Download failed: HTTP ${res.status}`);
 
   const gunzip = createGunzip();

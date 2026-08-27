@@ -36,6 +36,13 @@ export const brands = pgTable('brands', {
   uniqueIndex('brands_slug_idx').on(t.slug),
 ]);
 
+/**
+ * Which Open*Facts database a product came from. They are separate databases
+ * with identical schemas: food is Open Food Facts, beauty is Open Beauty Facts
+ * (skin care, body, hygiene), household is Open Products Facts.
+ */
+export const PRODUCT_KINDS = /** @type {const} */ (['food', 'beauty', 'household']);
+
 export const products = pgTable('products', {
   // GTIN-14, left-padded. Storing as text keeps leading zeros — never use bigint here.
   gtin: text('gtin').primaryKey(),
@@ -45,10 +52,13 @@ export const products = pgTable('products', {
   category: text('category'),
   quantity: text('quantity'),
   imageUrl: text('image_url'),
+  // Defaults to 'food' so the 117k rows already ingested stay correct.
+  kind: text('kind').notNull().default('food'),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
 }, (t) => [
   index('products_brand_idx').on(t.brandId),
   index('products_category_idx').on(t.category),
+  index('products_kind_idx').on(t.kind),
 ]);
 
 /**

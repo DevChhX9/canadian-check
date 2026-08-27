@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sql } from 'drizzle-orm';
 import { db } from '@/db';
+import { PRODUCT_KINDS } from '@/db/schema';
 import {
   TIER_LABEL, TIER_RANK, CLAIM_FLOOR, CANADIAN_TIERS,
   tierRankCaseSql, isCanadian,
@@ -12,12 +13,14 @@ export const dynamic = 'force-dynamic';
 const Q_RE = /^[\p{L}\p{N}\s'’&.,-]{1,100}$/u;
 const TIERS = new Set(Object.keys(TIER_RANK));
 const MAX_LIMIT = 48;
+const KINDS = new Set(PRODUCT_KINDS);
 
 export async function GET(request) {
   const params = request.nextUrl.searchParams;
   const q = (params.get('q') || '').trim();
   const tier = params.get('tier');
   const canadianOnly = params.get('canadian') === '1';
+  const kind = params.get('kind');
   const limit = Math.min(Math.max(Number(params.get('limit')) || 24, 1), MAX_LIMIT);
   const offset = Math.max(Number(params.get('offset')) || 0, 0);
 
@@ -26,6 +29,9 @@ export async function GET(request) {
   }
   if (tier && !TIERS.has(tier)) {
     return NextResponse.json({ error: 'Invalid tier' }, { status: 400 });
+  }
+  if (kind && !KINDS.has(kind)) {
+    return NextResponse.json({ error: 'Invalid kind' }, { status: 400 });
   }
 
   // Winning claim per product, chosen in the database. DISTINCT ON keeps one
@@ -47,6 +53,10 @@ export async function GET(request) {
       ? sql`AND COALESCE(best.tier, 'unknown') IN (${canadianList})`
       : sql``;
 
+  // Which Open*Facts database the product came from: food, beauty (skin care,
+  // body, hygiene) or household.
+  const kindFilter = kind ? sql`AND p.kind = ${kind}` : sql``;
+
   const rows = await db.execute(sql`
     WITH best AS (
       SELECT DISTINCT ON (o.gtin)
@@ -55,7 +65,7 @@ export async function GET(request) {
       WHERE o.confidence >= ${CLAIM_FLOOR}
       ORDER BY o.gtin, ${rank} DESC, o.confidence DESC
     )
-    SELECT p.gtin, p.name, p.image_url, p.quantity, p.category,
+    SELECT p.gtin, p.name, p.image_url, p.quantity, p.category, p.kind,
            b.name AS brand, b.ownership,
            COALESCE(best.tier, 'unknown') AS tier,
            COALESCE(best.confidence, 0) AS confidence,
@@ -66,6 +76,7 @@ export async function GET(request) {
     LEFT JOIN brands b ON b.id = p.brand_id
     LEFT JOIN best ON best.gtin = p.gtin
     WHERE ${q ? sql`(p.name % ${q} OR p.name ILIKE ${'%' + q + '%'})` : sql`TRUE`}
+    ${kindFilter}
     ${tierFilter}
     ORDER BY ${q ? sql`similarity(p.name, ${q}) DESC` : sql`p.updated_at DESC`}, p.gtin
     LIMIT ${limit} OFFSET ${offset}
@@ -81,6 +92,7 @@ export async function GET(request) {
     imageUrl: r.image_url,
     quantity: r.quantity,
     category: r.category,
+    kind: r.kind,
     ownership: r.ownership || 'unknown',
     tier: r.tier,
     tierLabel: TIER_LABEL[r.tier],

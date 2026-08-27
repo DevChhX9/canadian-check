@@ -71,3 +71,27 @@
 .more:hover:not(:disabled) { border-color: var(--accent); }
 .more:disabled { opacity: 0.6; cursor: default; }
 .more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Category tabs — a different axis from the origin chips below them, so they
+   read as tabs (underline, shared baseline) rather than another pill row. */
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.tab {
+  flex: 0 0 auto;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.tab:hover { color: var(--fg); }
+.tab--on { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

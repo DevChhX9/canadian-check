@@ -48,6 +48,11 @@ npm run db:push
 npm run db:index
 ```
 
+   > **Re-run `db:index` after every `db:push`.** Drizzle reconciles the
+   > database to its schema file, and the pg_trgm / partial expression indexes
+   > are not expressible there - so push silently DROPs them. Queries keep
+   > working, just via sequential scans.
+
 4. Load data. Streams OFF's 1.19 GB gzipped export, filters to Canada in
    flight, and never writes the archive to disk:
 
@@ -62,6 +67,21 @@ node --env-file=.env.local scripts/ingest-off-bulk.js --limit 5000
 ```
 
    Upserts are idempotent, so an interrupted run resumes by re-running.
+
+   Skin care, body and hygiene products live in a **separate database**, Open
+   Beauty Facts, with an identical export schema. Household goods are in Open
+   Products Facts:
+
+```bash
+node --env-file=.env.local scripts/ingest-off-bulk.js --source beauty
+```
+
+```bash
+node --env-file=.env.local scripts/ingest-off-bulk.js --source household
+```
+
+   Each product stores which database it came from in `products.kind`, which
+   is what the category tabs filter on.
 
    > The older `npm run ingest:search` hits the search API instead. It cannot
    > load the full dataset - OFF blocks deep pagination past roughly page 10,
@@ -87,6 +107,17 @@ npm run dev
 ```bash
 npm run prune
 ```
+
+## Coverage reality
+
+Of 117,468 Canadian food products, **only ~7% carry any origin evidence** -
+`origins` is populated on 4.7% of rows and `manufacturing_places` on 6.1%.
+Just 56 products in the entire Canadian dataset qualify as Product of Canada.
+
+This is not a loading bug; the columns were verified directly against the
+export. It means the user submission flow is the only realistic path to
+coverage, and the search UI defaults to "Canadian only" so the landing view
+shows the ~4,177 verified products rather than a wall of "Unverified".
 
 ## Data sources, in order of preference
 

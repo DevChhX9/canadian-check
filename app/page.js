@@ -13,11 +13,25 @@ const FILTERS = [
   { key: 'unknown', label: 'Unverified' },
 ];
 
+/**
+ * Separate axis from origin tier. These map to the Open*Facts database a
+ * product came from, stored as products.kind.
+ */
+const KINDS = [
+  { key: '', label: 'Everything' },
+  { key: 'food', label: 'Food & drink' },
+  { key: 'beauty', label: 'Skin care & hygiene' },
+];
+
 const PAGE_SIZE = 24;
 
 export default function Home() {
   const [q, setQ] = useState('');
-  const [filter, setFilter] = useState('');
+  // Defaults to Canadian: 93% of the dataset has no origin evidence, so an
+  // unfiltered landing view is a wall of grey "Unverified" cards that makes
+  // the app look broken rather than honest.
+  const [filter, setFilter] = useState('canadian');
+  const [kind, setKind] = useState('');
   const [results, setResults] = useState([]);
   const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -32,6 +46,7 @@ export default function Home() {
 
     const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(offset) });
     if (q) params.set('q', q);
+    if (kind) params.set('kind', kind);
     if (filter === 'canadian') params.set('canadian', '1');
     else if (filter) params.set('tier', filter);
 
@@ -46,7 +61,7 @@ export default function Home() {
     } catch (e) {
       if (e.name !== 'AbortError') setStatus('error');
     }
-  }, [q, filter]);
+  }, [q, filter, kind]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -66,6 +81,20 @@ export default function Home() {
           Canada</strong>, and merely <strong>packaged here</strong>.
         </p>
       </header>
+
+      <nav className="tabs" aria-label="Product category">
+        {KINDS.map((k) => (
+          <button
+            key={k.key || 'all'}
+            type="button"
+            className={`tab ${kind === k.key ? 'tab--on' : ''}`}
+            aria-current={kind === k.key ? 'page' : undefined}
+            onClick={() => setKind(k.key)}
+          >
+            {k.label}
+          </button>
+        ))}
+      </nav>
 
       <section className="controls">
         <label className="search" htmlFor="product-search">
