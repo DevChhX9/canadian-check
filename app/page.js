@@ -27,6 +27,9 @@ const FILTERS = [
 
 const PAGE_SIZE = 24;
 
+/** Remembered per browser, so the hint is shown once and never nags. */
+const ORIGIN_TIP_KEY = 'cc:origin-tip-seen';
+
 export default function Home() {
   const [q, setQ] = useState('');
   /*
@@ -37,6 +40,9 @@ export default function Home() {
   const [filter, setFilter] = useState('canadian');
   const [kind, setKind] = useState('');
   const [showFilters, setShowFilters] = useState(false);
+  // Starts false on server and client alike, then the stored value is read
+  // after mount, so the markup matches and hydration stays clean.
+  const [showOriginTip, setShowOriginTip] = useState(false);
 
   const [results, setResults] = useState([]);
   const [total, setTotal] = useState(0);
@@ -45,6 +51,22 @@ export default function Home() {
 
   // Stops a slow early request from overwriting a newer one's results.
   const requestId = useRef(0);
+
+  useEffect(() => {
+    // Private browsing and blocked site data both throw on access.
+    try { setShowOriginTip(localStorage.getItem(ORIGIN_TIP_KEY) !== '1'); } catch {}
+  }, []);
+
+  const dismissOriginTip = () => {
+    setShowOriginTip(false);
+    try { localStorage.setItem(ORIGIN_TIP_KEY, '1'); } catch {}
+  };
+
+  /* Opening the filters proves the hint landed, so retire it either way. */
+  const toggleFilters = () => {
+    setShowFilters((v) => !v);
+    if (showOriginTip) dismissOriginTip();
+  };
 
   const load = useCallback(async (offset, signal) => {
     const id = ++requestId.current;
@@ -136,12 +158,25 @@ export default function Home() {
               className="find__toggle"
               aria-expanded={showFilters}
               aria-controls="origin-filters"
-              onClick={() => setShowFilters((v) => !v)}
+              onClick={toggleFilters}
             >
               <span className="find__toggleLabel">Origin</span>
               <span className="find__toggleValue">{activeFilter?.label ?? 'Everything'}</span>
             </button>
           </div>
+
+          {showOriginTip && !showFilters && (
+            <p className="tip">
+              <span className="tip__text">
+                Tap <strong>Origin</strong> to filter by how Canadian a product
+                actually is, from Product of Canada down to unverified.
+              </span>
+              <button type="button" className="tip__close" onClick={dismissOriginTip}>
+                <span aria-hidden="true">&times;</span>
+                <span className="visually-hidden">Dismiss this tip</span>
+              </button>
+            </p>
+          )}
 
           <div id="origin-filters" className="chips" hidden={!showFilters}>
             <fieldset className="chips__set">

@@ -229,3 +229,56 @@
   font-size: 0.79rem;
   line-height: 1.55;
 }
+
+/*
+ * Points at the Origin control, which is otherwise easy to read as a label
+ * rather than a button. Retires itself the first time the filters are opened,
+ * so it never nags someone who already found it.
+ */
+.tip {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.85rem 0 0;
+  padding: 0.55rem 0.5rem 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+/* Small notch aimed at the Origin button above the tip's right edge. */
+.tip::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 28px;
+  width: 10px;
+  height: 10px;
+  background: var(--surface-2);
+  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  transform: rotate(45deg);
+}
+.tip__text { flex: 1; }
+.tip__text strong { color: var(--fg); font-weight: 650; }
+
+.tip__close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  min-height: var(--tap);
+  margin: -0.55rem -0.5rem -0.55rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .tip__close:hover { color: var(--fg); }
+}
