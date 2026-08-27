@@ -99,13 +99,23 @@
  * sense when cards share a row height, and they deliberately no longer do:
  * expanding one card must not stretch its neighbours.
  */
-.ev { width: 100%; padding-top: 0.5rem; }
+.ev {
+  width: 100%;
+  margin-top: 0.6rem;
+  /* Hairline separates the verdict from the action that explains it. Without
+     it the badge and the "Why?" row read as one undifferentiated block. */
+  border-top: 1px solid var(--line);
+}
 
 .ev__summary {
   display: flex;
   align-items: center;
+  /*
+   * Full 44px tap row (WCAG 2.5.5). This used a negative margin to claim the
+   * height without visual bulk, which quietly collapsed the gap above it and
+   * glued the badge to this row.
+   */
   min-height: var(--tap);
-  margin: -0.5rem 0;
   color: var(--muted);
   font-size: 0.8rem;
   cursor: pointer;
