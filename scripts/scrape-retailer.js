@@ -18,7 +18,7 @@
  * the origin dataset untouched.
  *
  *   node --env-file=.env.local scripts/scrape-retailer.js
- *   node --env-file=.env.local scripts/scrape-retailer.js --retailer shoppers
+ *   node --env-file=.env.local scripts/scrape-retailer.js --retailer foodbasics
  *   node --env-file=.env.local scripts/scrape-retailer.js --create-missing
  */
 import { neon } from '@neondatabase/serverless';
@@ -33,18 +33,31 @@ const RETAILERS = {
     name: 'shoppers',
     sitemap: 'https://www.shoppersdrugmart.ca/sitemap.xml',
     productFile: /Product-en-CAD/i,
+    // /simply-ageless-foundation/p/HQ85?variantCode=008100003501
+    gtinFrom: /variantCode=(\d{8,14})/,
   },
-  loblaws: {
-    name: 'loblaws',
-    sitemap: 'https://www.loblaws.ca/sitemap.xml',
-    productFile: /Product-en-CAD/i,
-  },
-  nofrills: {
-    name: 'nofrills',
-    sitemap: 'https://www.nofrills.ca/sitemap.xml',
-    productFile: /Product-en-CAD/i,
+  foodbasics: {
+    name: 'foodbasics',
+    sitemap: 'https://www.foodbasics.ca/sitemap.xml',
+    productFile: /sitemap-ecomm/i,
+    // /aisles/baby/food-formula/cereal/oat-baby-cereal/p/065000138207
+    gtinFrom: /\/p\/(\d{8,14})/,
   },
 };
+
+/*
+ * Checked and NOT usable, recorded so nobody repeats the search:
+ *
+ *   loblaws.ca    one sitemap, 1552 urls, all category pages, no products.
+ *   nofrills.ca   identical to loblaws; same platform.
+ *   metro.ca      sitemap-ecomm-*.xml is a valid but empty <urlset>.
+ *   walmart.ca    publishes category sitemaps only.
+ *   pharmaprix.ca points at the Shoppers product sitemaps, so no new products.
+ *
+ * The Loblaw grocery banners run a different platform from Shoppers and expose
+ * no product URLs to crawlers. Their assortment would need product pages
+ * rendered, which sit behind Akamai, so it is a different decision entirely.
+ */
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
   + '(KHTML, like Gecko) Chrome/126.0 Safari/537.36';
@@ -160,7 +173,7 @@ async function main() {
 
     let batch = [];
     for (const url of urls) {
-      const m = url.match(/variantCode=(\d{8,14})/);
+      const m = url.match(RETAILER.gtinFrom);
       if (!m) continue;
       const gtin = m[1].padStart(14, '0');
       if (seenGtins.has(gtin)) continue;   // same product listed under several slugs
