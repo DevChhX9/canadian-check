@@ -6,6 +6,13 @@
   --fg: #16191d;
   --muted: #5f6b76;
   --accent: #c8102e; /* Canadian red */
+  --line-strong: #c3cad2;
+
+  /* Product photo tile. OFF images have white baked in, so the tile matches
+     it in light mode and is dimmed rather than pure white in dark mode. */
+  --photo-tile: #ffffff;
+  --photo-tile-line: rgba(0, 0, 0, 0.08);
+  --photo-filter: none;
 
   /* Origin tier badges. Light: pale fill, dark text. */
   --t-best-bg: #d8f3dc;  --t-best-fg: #14532d;  --t-best-line: #74c69d;
@@ -24,6 +31,13 @@
     --fg: #e8eaed;
     --muted: #9aa4b0;
     --accent: #ff5a6e;
+    --line-strong: #3d444d;
+
+    /* Dimmed tile + slightly knocked-back photo, so white product shots read
+       as a photo chip instead of a glaring rectangle punched through the card. */
+    --photo-tile: #d7d9dd;
+    --photo-tile-line: rgba(255, 255, 255, 0.08);
+    --photo-filter: brightness(0.9) contrast(1.02);
 
     /* Dark: deep translucent fill, light text. Inverting keeps the same
        ranking legible without glowing blocks of pastel. */
